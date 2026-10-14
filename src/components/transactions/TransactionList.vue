@@ -1,6 +1,7 @@
 
 <script setup lang="ts">
 import { useTransactionStore } from '../../stores/transactionStore';
+import { ref, computed } from 'vue';
 
 const transactionStore = useTransactionStore();
 
@@ -30,9 +31,54 @@ function handleEdit(id: string) {
   emit('edit', id);
 }
 
+// Pagination logic 
+
+const currentPage = ref(1);
+const itemsPerPage = 5;
+
+const totalPages = computed(() =>
+  Math.ceil(transactionStore.transactions.length / itemsPerPage),
+);
+
+const paginatedTransactions = computed(() => {
+  const start = (currentPage.value - 1) * itemsPerPage;
+  const end = start + itemsPerPage;
+
+  return transactionStore.transactions.slice(start, end);
+});
+
 </script>
 
 <template>
+
+<!-- Pagination Controls -->
+<div
+  v-if="totalPages > 1"
+  class="mt-6 flex items-center justify-between border-t border-slate-200 pt-4"
+>
+  <button
+    type="button"
+    :disabled="currentPage === 1"
+    @click="currentPage--"
+    class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+  >
+    Previous
+  </button>
+
+  <p class="text-sm text-slate-600">
+    Page {{ currentPage }} of {{ totalPages }}
+  </p>
+
+  <button
+    type="button"
+    :disabled="currentPage === totalPages"
+    @click="currentPage++"
+    class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+  >
+    Next
+  </button>
+</div>
+
   <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
     <div class="mb-5">
       <h2 class="text-xl font-semibold text-slate-800">
@@ -55,7 +101,7 @@ function handleEdit(id: string) {
 
     <ul v-else class="divide-y divide-slate-100">
       <li
-        v-for="transaction in transactionStore.transactions"
+        v-for="transaction in paginatedTransactions"
         :key="transaction.id"
         class="flex flex-col gap-4 py-4 first:pt-0 sm:flex-row sm:items-center sm:justify-between"
       >
