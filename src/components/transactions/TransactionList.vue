@@ -51,34 +51,6 @@ const paginatedTransactions = computed(() => {
 
 <template>
 
-<!-- Pagination Controls -->
-<div
-  v-if="totalPages > 1"
-  class="mt-6 flex items-center justify-between border-t border-slate-200 pt-4"
->
-  <button
-    type="button"
-    :disabled="currentPage === 1"
-    @click="currentPage--"
-    class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-  >
-    Previous
-  </button>
-
-  <p class="text-sm text-slate-600">
-    Page {{ currentPage }} of {{ totalPages }}
-  </p>
-
-  <button
-    type="button"
-    :disabled="currentPage === totalPages"
-    @click="currentPage++"
-    class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-  >
-    Next
-  </button>
-</div>
-
   <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
     <div class="mb-5">
       <h2 class="text-xl font-semibold text-slate-800">
@@ -88,7 +60,7 @@ const paginatedTransactions = computed(() => {
         View your recorded income and expenses.
       </p>
     </div>
-
+    
     <div
       v-if="transactionStore.transactions.length === 0"
       class="rounded-xl border border-dashed border-slate-300 px-4 py-10 text-center"
@@ -160,5 +132,33 @@ const paginatedTransactions = computed(() => {
         </div>
       </li>
     </ul>
+    <!-- Pagination Controls -->
+<div
+  v-if="totalPages > 1"
+  class="mt-6 flex items-center justify-between border-t border-slate-200 pt-4"
+>
+  <button
+    type="button"
+    :disabled="currentPage === 1"
+    @click="currentPage--"
+    class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+  >
+    Previous
+  </button>
+
+  <p class="text-sm text-slate-600">
+    Page {{ currentPage }} of {{ totalPages }}
+  </p>
+
+  <button
+    type="button"
+    :disabled="currentPage === totalPages"
+    @click="currentPage++"
+    class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+  >
+    Next
+  </button>
+</div>
+
   </section>
 </template>

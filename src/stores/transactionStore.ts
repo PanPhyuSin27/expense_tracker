@@ -2,9 +2,26 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import type { Transaction } from '../types/transaction';
+import type { TransactionType } from '../types/transaction';
 
 export const useTransactionStore = defineStore('transactions', () => {
-  const transactions = ref<Transaction[]>([]);
+  
+function loadTransactions(): Transaction[] {
+  try {
+    const savedTransactions = localStorage.getItem(
+      'expense-tracker-transactions',
+    );
+
+    return savedTransactions
+      ? (JSON.parse(savedTransactions) as Transaction[])
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+const transactions = ref<Transaction[]>(loadTransactions());
+
 
   // Add a new transaction
   function addTransaction(transaction: Transaction) {
