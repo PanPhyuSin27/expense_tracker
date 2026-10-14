@@ -5,6 +5,7 @@ import TransactionForm from './components/transactions/TransactionForm.vue';
 import TransactionList from './components/transactions/TransactionList.vue';
 import { useTransactionStore } from './stores/transactionStore';
 import type { Transaction } from './types/transaction';
+import CategoryManager from './components/transactions/CategoryManager.vue';
 
 const transactionStore = useTransactionStore();
 
@@ -64,6 +65,9 @@ function handleCancel() {
         />
 
         <TransactionList @edit="handleEdit" />
+      </div>
+            <div class="mt-6">
+        <CategoryManager />
       </div>
     </div>
   </main>

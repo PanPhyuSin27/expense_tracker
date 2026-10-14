@@ -1,26 +1,6 @@
 
 import { z } from 'zod';
 
-export const expenseCategories = [
-  'Food',
-  'Transportation',
-  'Shopping',
-  'Bills',
-  'Education',
-  'Health',
-  'Entertainment',
-  'Other',
-] as const;
-
-export const incomeCategories = [
-  'Salary',
-  'Freelance',
-  'Business',
-  'Investment',
-  'Gift',
-  'Other',
-] as const;
-
 export const transactionSchema = z.object({
   type: z.enum(['income', 'expense']),
 
@@ -28,7 +8,10 @@ export const transactionSchema = z.object({
     .number({ error: 'Amount is required' })
     .positive('Amount must be greater than zero'),
 
-  category: z.string().min(1, 'Please select a category'),
+  category: z
+    .string()
+    .trim()
+    .min(1, 'Select a category or create a new one'),
 
   date: z
     .string()
@@ -44,15 +27,4 @@ export const transactionSchema = z.object({
     ),
 
   note: z.string(),
-}).superRefine((values, ctx) => {
-  const allowedCategories =
-    values.type === 'expense' ? expenseCategories : incomeCategories;
-
-  if (!(allowedCategories as readonly string[]).includes(values.category)) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['category'],
-      message: 'Please select a category for the chosen transaction type',
-    });
-  }
 });

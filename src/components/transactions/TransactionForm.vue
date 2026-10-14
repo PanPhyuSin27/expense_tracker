@@ -3,17 +3,20 @@
 import { toTypedSchema } from '@vee-validate/zod';
 import { useForm, useField } from 'vee-validate';
 import type { Transaction, TransactionType } from '../../types/transaction';
-import {
-  transactionSchema,
-  expenseCategories,
-  incomeCategories,
-} from '../../schemas/transactionSchema';
+import { transactionSchema } from '../../schemas/transactionSchema';
 import {watch, computed} from 'vue';
-
+import { useCategoryStore } from '../../stores/categoryStore';
 
 const props = defineProps<{
     transactionToEdit?: Transaction | null;
 }>();
+
+const categoryStore = useCategoryStore();
+const availableCategories = computed(() =>
+  categoryStore.categories.filter(
+    (item) => item.type === type.value,
+  ),
+);
 
 const emit = defineEmits<{
   (event: 'submit', transaction: Transaction): void;
@@ -22,7 +25,7 @@ const emit = defineEmits<{
 
 const isEditing = computed(() => Boolean(props.transactionToEdit));
 
-const { handleSubmit, resetForm } = useForm({
+const { handleSubmit, resetForm, setFieldError } = useForm({
   validationSchema: toTypedSchema(transactionSchema),
   initialValues: {
     type: props.transactionToEdit?.type ?? 'expense',
@@ -70,6 +73,20 @@ watch(type, (newType, oldType) => {
 
 
 const onSubmit = handleSubmit((values) => {
+  const categoryExists = categoryStore.categories.some(
+    (item) =>
+      item.type === values.type &&
+      item.name === values.category.trim(),
+  );
+
+  if (!categoryExists) {
+    setFieldError(
+      'category',
+      'Please select a valid category for this transaction type.',
+    );
+    return;
+  }
+
   const transaction: Transaction = {
     id: props.transactionToEdit?.id ?? crypto.randomUUID(),
     type: values.type,
@@ -172,6 +189,7 @@ const onSubmit = handleSubmit((values) => {
       </label>
 
 
+
 <select
   id="category"
   v-model="category"
@@ -180,15 +198,14 @@ const onSubmit = handleSubmit((values) => {
   <option value="" disabled>Select a category</option>
 
   <option
-    v-for="item in (type === 'expense'
-      ? expenseCategories
-      : incomeCategories)"
-    :key="item"
-    :value="item"
+    v-for="item in availableCategories"
+    :key="item.id"
+    :value="item.name"
   >
-    {{ item }}
+    {{ item.name }}
   </option>
 </select>
+
 
       <p v-if="categoryError" class="mt-1 text-sm text-red-600">
         {{ categoryError }}
