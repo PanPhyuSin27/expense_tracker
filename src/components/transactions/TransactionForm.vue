@@ -8,20 +8,28 @@ import {
   expenseCategories,
   incomeCategories,
 } from '../../schemas/transactionSchema';
-import {watch} from 'vue';
+import {watch, computed} from 'vue';
+
+
+const props = defineProps<{
+    transactionToEdit?: Transaction | null;
+}>();
 
 const emit = defineEmits<{
   (event: 'submit', transaction: Transaction): void;
+  (event: 'cancel'): void;
 }>();
+
+const isEditing = computed(() => Boolean(props.transactionToEdit));
 
 const { handleSubmit, resetForm } = useForm({
   validationSchema: toTypedSchema(transactionSchema),
   initialValues: {
-    type: 'expense' as TransactionType,
-    amount: undefined,
-    category: '',
-    date: new Date().toISOString().slice(0, 10),
-    note: '',
+    type: props.transactionToEdit?.type ?? 'expense',
+    amount: props.transactionToEdit?.amount,
+    category: props.transactionToEdit?.category ?? '',
+    date: props.transactionToEdit?.date ?? new Date().toISOString().slice(0, 10),
+    note: props.transactionToEdit?.note ?? '',
   },
 });
 
@@ -34,13 +42,36 @@ const { value: date, errorMessage: dateError } =
   useField<string>('date');
 const { value: note } = useField<string>('note');
 
-watch(type, () => {
-  category.value = '';
+
+watch(
+  () => props.transactionToEdit,
+  (transaction) => {
+    console.log('Form received transaction:', transaction);
+
+    resetForm({
+      values: {
+        type: transaction?.type ?? 'expense',
+        amount: transaction?.amount,
+        category: transaction?.category ?? '',
+        date: transaction?.date ?? new Date().toISOString().slice(0, 10),
+        note: transaction?.note ?? '',
+      },
+    });
+  },
+  { immediate: true },
+);
+
+    
+watch(type, (newType, oldType) => {
+  if (newType !== oldType) {
+    category.value = '';
+  }
 });
+
 
 const onSubmit = handleSubmit((values) => {
   const transaction: Transaction = {
-    id: crypto.randomUUID(),
+    id: props.transactionToEdit?.id ?? crypto.randomUUID(),
     type: values.type,
     amount: values.amount,
     category: values.category.trim(),
@@ -68,7 +99,7 @@ const onSubmit = handleSubmit((values) => {
   >
     <div>
       <h2 class="text-xl font-semibold text-slate-800">
-        Add Transaction
+         {{ isEditing ? 'Edit Transaction' : 'Add Transaction' }}
       </h2>
       <p class="mt-1 text-sm text-slate-500">
         Record your income or expenses.
@@ -119,7 +150,7 @@ const onSubmit = handleSubmit((values) => {
 
       <input
         id="amount"
-        v-model.number="amount"
+        v-model="amount"
         type="number"
         min="0.01"
         step="any"
@@ -202,11 +233,23 @@ const onSubmit = handleSubmit((values) => {
       />
     </div>
 
+
+    <div class="flex gap-3">
     <button
-      type="submit"
-      class="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700"
+        type="submit"
+        class="flex-1 rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700"
     >
-      Add Transaction
+        {{ isEditing ? 'Save Changes' : 'Add Transaction' }}
     </button>
+
+    <button
+        v-if="isEditing"
+        type="button"
+        class="rounded-lg border border-slate-300 px-4 py-3 font-medium text-slate-700 transition hover:bg-slate-50"
+        @click="emit('cancel')"
+    >
+        Cancel
+    </button>
+    </div>
   </form>
 </template>
