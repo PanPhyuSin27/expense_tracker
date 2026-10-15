@@ -1,19 +1,32 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { useCategoryStore } from '../../stores/categoryStore';
-import type { CategoryType } from '../../types/category';
-import { useTransactionStore } from '../../stores/transactionStore';
+import type { CategoryType } from '../types/category.types';
 
-const categoryStore = useCategoryStore();
-const transactionStore = useTransactionStore();
+interface Category {
+  id: string;
+  name: string;
+  type: CategoryType;
+}
+
+const categories = ref<Category[]>([
+  { id: 'expense-food', name: 'Food', type: 'expense' },
+  { id: 'expense-transportation', name: 'Transportation', type: 'expense' },
+  { id: 'expense-shopping', name: 'Shopping', type: 'expense' },
+  { id: 'expense-bills', name: 'Bills', type: 'expense' },
+  { id: 'expense-other', name: 'Other', type: 'expense' },
+  { id: 'income-salary', name: 'Salary', type: 'income' },
+  { id: 'income-freelance', name: 'Freelance', type: 'income' },
+  { id: 'income-business', name: 'Business', type: 'income' },
+  { id: 'income-other', name: 'Other', type: 'income' },
+]);
 
 const selectedType = ref<CategoryType>('expense');
 const categoryName = ref('');
 const errorMessage = ref('');
 
 const filteredCategories = computed(() =>
-  categoryStore.categories.filter(
+  categories.value.filter(
     (category) => category.type === selectedType.value,
   ),
 );
@@ -26,13 +39,23 @@ function addCategory() {
     return;
   }
 
-  const added = categoryStore.addCategory(name, selectedType.value);
+  const alreadyExists = categories.value.some(
+    (category) =>
+      category.type === selectedType.value &&
+      category.name.toLowerCase() === name.toLowerCase(),
+  );
 
-  if (!added) {
+  if (alreadyExists) {
     errorMessage.value =
       'This category already exists for the selected type.';
     return;
   }
+
+  categories.value.push({
+    id: crypto.randomUUID(),
+    name,
+    type: selectedType.value,
+  });
 
   categoryName.value = '';
   errorMessage.value = '';
@@ -40,28 +63,13 @@ function addCategory() {
 
 
 function deleteCategory(id: string, name: string) {
-  const categoryInUse = transactionStore.transactions.some(
-    (transaction) => transaction.category === name,
-  );
-
-  if (categoryInUse) {
-    errorMessage.value =
-      'This category is used by existing transactions and cannot be deleted.';
-    return;
-  }
-
   const confirmed = window.confirm(
     `Are you sure you want to delete "${name}"?`,
   );
 
   if (!confirmed) return;
 
-  const deleted = categoryStore.deleteCategory(id);
-
-  if (!deleted) {
-    errorMessage.value = 'Unable to delete this category.';
-    return;
-  }
+  categories.value = categories.value.filter((category) => category.id !== id);
 
   errorMessage.value = '';
 }

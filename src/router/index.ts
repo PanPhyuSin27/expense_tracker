@@ -1,0 +1,21 @@
+
+import { createRouter, createWebHistory } from 'vue-router';
+import CategoriesView from '../views/CategoriesView.vue';
+import BudgetView from '../views/BudgetView.vue';
+import DashboardView from '../views/DashboardView.vue';
+import TransactionsView from '../views/TransactionsView.vue';
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    { path: '/', name: 'dashboard', component: DashboardView },
+    {
+      path: '/transactions',
+      name: 'transactions',
+      component: TransactionsView,
+    },
+    { path: '/budget', name: 'budget', component: BudgetView },
+  ],
+});
+
+export default router;

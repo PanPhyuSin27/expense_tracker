@@ -1,0 +1,146 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { Plus } from '@lucide/vue';
+import AppModal from '../components/AppModal.vue';
+import CurrencySelector from '../components/CurrencySelector.vue';
+import BudgetCategoryList from '../features/budgets/components/BudgetCategoryList.vue';
+import BudgetForm from '../features/budgets/components/BudgetForm.vue';
+import BudgetStats from '../features/budgets/components/BudgetStats.vue';
+import { useBudgets } from '../features/budgets/composables/useBudgets';
+import type { Budget } from '../features/budgets/types/budget.types';
+import { useCurrency } from '../composables/useCurrency';
+import { useTransactions } from '../features/transactions/composables/useTransactions';
+import { formatCurrency } from '../utils/formatCurrency';
+
+const { budgets, addBudget, updateBudget, deleteBudget } = useBudgets();
+const { transactions } = useTransactions();
+const { currency } = useCurrency();
+
+const isFormOpen = ref(false);
+const editingBudget = ref<Budget | null>(null);
+const currentMonth = new Date().toISOString().slice(0, 7);
+
+const expenseCategories = computed(() =>
+  [...new Set([
+    'Food',
+    'Transportation',
+    'Shopping',
+    'Bills',
+    'Other',
+    ...transactions.value
+      .filter((transaction) => transaction.type === 'expense')
+      .map((transaction) => transaction.category),
+  ])]
+    .sort((a, b) => a.localeCompare(b)),
+);
+
+const spentByCategory = computed(() => {
+  const totals = new Map<string, number>();
+  for (const transaction of transactions.value) {
+    if (transaction.type === 'expense' && transaction.date.startsWith(currentMonth)) {
+      totals.set(transaction.category, (totals.get(transaction.category) ?? 0) + transaction.amount);
+    }
+  }
+  return totals;
+});
+
+const budgetProgress = computed(() =>
+  budgets.value.map((budget) => {
+    const spent = spentByCategory.value.get(budget.category) ?? 0;
+    return {
+      ...budget,
+      spent,
+      percentage: budget.amount > 0 ? Math.round((spent / budget.amount) * 100) : 0,
+    };
+  }),
+);
+
+const totalBudget = computed(() =>
+  budgets.value.reduce((total, budget) => total + budget.amount, 0),
+);
+const totalSpent = computed(() =>
+  budgetProgress.value.reduce((total, budget) => total + budget.spent, 0),
+);
+const overBudgetCount = computed(() =>
+  budgetProgress.value.filter((budget) => budget.percentage >= 100).length,
+);
+
+function openAddForm() {
+  editingBudget.value = null;
+  isFormOpen.value = true;
+}
+
+function openEditForm(budget: Budget) {
+  editingBudget.value = budget;
+  isFormOpen.value = true;
+}
+
+function closeForm() {
+  isFormOpen.value = false;
+  editingBudget.value = null;
+}
+
+function saveBudget(budget: Budget) {
+  const saved = editingBudget.value
+    ? updateBudget(budget)
+    : addBudget(budget);
+
+  if (!saved) {
+    window.alert('A budget already exists for this category.');
+    return;
+  }
+
+  closeForm();
+}
+
+function removeBudget(budget: Budget) {
+  if (window.confirm(`Delete the ${budget.category} budget?`)) {
+    deleteBudget(budget.id);
+  }
+}
+</script>
+
+<template>
+  <section>
+    <header class="sticky top-0 z-20 -mx-3 mb-8 bg-slate-100 px-3 py-4 sm:-mx-6 sm:px-6">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 class="text-3xl font-bold text-slate-900">Budget</h1>
+          <p class="mt-2 text-slate-500">Plan and monitor your monthly spending limits.</p>
+        </div>
+        <CurrencySelector v-model="currency" />
+      </div>
+    </header>
+
+    <BudgetStats
+      :total-budget="totalBudget"
+      :total-spent="totalSpent"
+      :budget-count="budgets.length"
+      :over-budget-count="overBudgetCount"
+      :currency="currency"
+    />
+
+    <div class="mt-6">
+      <BudgetCategoryList
+        :budgets="budgetProgress"
+        :currency="currency"
+        @add="openAddForm"
+        @edit="openEditForm"
+        @delete="removeBudget"
+      />
+    </div>
+
+    <AppModal
+      v-if="isFormOpen"
+      :title="editingBudget ? 'Edit Budget' : 'Add Budget'"
+      @close="closeForm"
+    >
+      <BudgetForm
+        :budget-to-edit="editingBudget"
+        :categories="expenseCategories"
+        @submit="saveBudget"
+        @cancel="closeForm"
+      />
+    </AppModal>
+  </section>
+</template>
