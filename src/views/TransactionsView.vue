@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { Plus } from '@lucide/vue';
 import AppModal from '../components/AppModal.vue';
+import AddButton from '../components/AddButton.vue';
 import TransactionForm from '../features/transactions/components/TransactionForm.vue';
 import TransactionFilters from '../features/transactions/components/TransactionFilters.vue';
 import TransactionList from '../features/transactions/components/TransactionList.vue';
@@ -201,14 +201,10 @@ function handleDeleteSelected(ids: string[]) {
             Manage your income and expenses in one place.
           </p>
         </div>
-        <button
-          type="button"
-          class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700"
+        <AddButton
+          label="Add Transaction"
           @click="openAddForm"
-        >
-          <Plus :size="18" />
-          Add Transaction
-        </button>
+        />
       </div>
     </header>
 

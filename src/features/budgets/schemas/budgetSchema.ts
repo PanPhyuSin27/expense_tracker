@@ -7,3 +7,5 @@ export const budgetSchema = z.object({
     .finite('Please enter a valid amount.')
     .positive('Budget amount must be greater than zero.'),
 });
+
+export type BudgetFormValues = z.infer<typeof budgetSchema>;

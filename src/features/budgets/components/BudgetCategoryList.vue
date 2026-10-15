@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { Pencil, Trash2, WalletCards } from '@lucide/vue';
+import { WalletCards } from '@lucide/vue';
+import AddButton from '../../../components/AddButton.vue';
+import DeleteButton from '../../../components/DeleteButton.vue';
+import EditButton from '../../../components/EditButton.vue';
 import EmptyState from '../../../components/EmptyState.vue';
 import { formatCurrency, type CurrencyCode } from '../../../utils/formatCurrency';
 import type { Budget } from '../types/budget.types';
 
-interface BudgetProgress extends Budget {
+type BudgetProgress = Budget & {
   spent: number;
   percentage: number;
-}
+};
 
 defineProps<{
   budgets: BudgetProgress[];
@@ -28,13 +31,7 @@ const emit = defineEmits<{
         <h2 class="text-lg font-semibold text-slate-800">Budget by Category</h2>
         <p class="mt-1 text-sm text-slate-500">Track your spending against each monthly limit.</p>
       </div>
-      <button
-        type="button"
-        class="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
-        @click="emit('add')"
-      >
-        Add budget
-      </button>
+      <AddButton label="Add budget" @click="emit('add')" />
     </div>
 
     <EmptyState
@@ -57,24 +54,16 @@ const emit = defineEmits<{
             </p>
           </div>
           <div class="flex shrink-0 items-center gap-1">
-            <button
-              type="button"
-              :aria-label="`Edit ${budget.category} budget`"
-              :title="`Edit ${budget.category} budget`"
-              class="rounded-lg p-2 text-slate-500 transition hover:bg-blue-50 hover:text-blue-600"
+            <EditButton
+              :label="`Edit ${budget.category} budget`"
               @click="emit('edit', budget)"
             >
-              <Pencil :size="17" />
-            </button>
-            <button
-              type="button"
-              :aria-label="`Delete ${budget.category} budget`"
-              :title="`Delete ${budget.category} budget`"
-              class="rounded-lg p-2 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+            </EditButton>
+            <DeleteButton
+              :label="`Delete ${budget.category} budget`"
               @click="emit('delete', budget)"
             >
-              <Trash2 :size="17" />
-            </button>
+            </DeleteButton>
           </div>
         </div>
         <div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">

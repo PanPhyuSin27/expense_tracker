@@ -1,13 +1,9 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import type { CategoryType } from '../types/category.types';
-
-interface Category {
-  id: string;
-  name: string;
-  type: CategoryType;
-}
+import AddButton from '../../../components/AddButton.vue';
+import DeleteButton from '../../../components/DeleteButton.vue';
+import type { Category, CategoryType } from '../types/category.types';
 
 const categories = ref<Category[]>([
   { id: 'expense-food', name: 'Food', type: 'expense' },
@@ -135,12 +131,7 @@ function deleteCategory(id: string, name: string) {
           class="min-w-0 flex-1 rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
 
-        <button
-          type="submit"
-          class="rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700"
-        >
-          Add
-        </button>
+        <AddButton label="Add" type="submit" />
       </div>
 
       <p v-if="errorMessage" class="text-sm text-red-600">
@@ -171,14 +162,10 @@ function deleteCategory(id: string, name: string) {
             {{ category.name }}
           </span>
 
-          <button
-            type="button"
-            :aria-label="`Delete ${category.name} category`"
-            class="rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
+          <DeleteButton
+            :label="`Delete ${category.name} category`"
             @click="deleteCategory(category.id, category.name)"
-          >
-            Delete
-          </button>
+          />
         </li>
       </ul>
     </div>

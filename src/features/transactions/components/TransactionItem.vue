@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Pencil, Trash2 } from '@lucide/vue';
+import DeleteButton from '../../../components/DeleteButton.vue';
+import EditButton from '../../../components/EditButton.vue';
 import type { Transaction } from '../types/transaction.types';
 
 const props = defineProps<{
@@ -63,24 +64,16 @@ const emit = defineEmits<{
       >
         Actions
       </p>
-      <button
-        type="button"
-        aria-label="Edit transaction"
-        title="Edit transaction"
-        class="inline-flex items-center rounded-md border border-slate-200 p-1.5 text-indigo-600 transition hover:bg-indigo-50"
+      <EditButton
+        label="Edit transaction"
         @click="emit('edit', transaction.id)"
       >
-        <Pencil :size="16" />
-      </button>
-      <button
-        type="button"
-        aria-label="Delete transaction"
-        title="Delete transaction"
-        class="inline-flex items-center rounded-md border border-red-100 p-1.5 text-red-500 transition hover:bg-red-50"
+      </EditButton>
+      <DeleteButton
+        label="Delete transaction"
         @click="emit('delete', transaction.id)"
       >
-        <Trash2 :size="16" />
-      </button>
+      </DeleteButton>
     </div>
   </li>
 </template>

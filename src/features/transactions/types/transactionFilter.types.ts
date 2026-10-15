@@ -2,7 +2,7 @@ import type { TransactionType } from './transaction.types';
 
 export type TransactionPeriod = 'all' | 'custom' | 'month' | 'year';
 
-export interface TransactionFilters {
+export type TransactionFilters = {
   search: string;
   type: TransactionType | 'all';
   category: string;
@@ -11,4 +11,4 @@ export interface TransactionFilters {
   endDate: string;
   month: string;
   year: string;
-}
+};

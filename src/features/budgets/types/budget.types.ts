@@ -1,10 +1,5 @@
-export interface Budget {
+export type Budget = {
   id: string;
   category: string;
   amount: number;
-}
-
-export interface BudgetFormValues {
-  category: string;
-  amount: number | undefined;
-}
+};

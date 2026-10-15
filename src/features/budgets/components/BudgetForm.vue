@@ -2,7 +2,10 @@
 import { computed, watch } from 'vue';
 import { toTypedSchema } from '@vee-validate/zod';
 import { useField, useForm } from 'vee-validate';
-import { budgetSchema } from '../schemas/budgetSchema';
+import {
+  budgetSchema,
+  type BudgetFormValues,
+} from '../schemas/budgetSchema';
 import type { Budget } from '../types/budget.types';
 
 const props = defineProps<{
@@ -17,7 +20,7 @@ const emit = defineEmits<{
 
 const defaultValues = () => ({
   category: '',
-  amount: undefined as number | undefined,
+  amount: undefined as BudgetFormValues['amount'] | undefined,
 });
 
 const { handleSubmit, resetForm } = useForm({
@@ -26,9 +29,9 @@ const { handleSubmit, resetForm } = useForm({
 });
 
 const { value: category, errorMessage: categoryError } =
-  useField<string>('category');
+  useField<BudgetFormValues['category']>('category');
 const { value: amount, errorMessage: amountError } =
-  useField<number | undefined>('amount');
+  useField<BudgetFormValues['amount'] | undefined>('amount');
 
 const isEditing = computed(() => Boolean(props.budgetToEdit));
 
@@ -44,7 +47,7 @@ watch(
   { immediate: true },
 );
 
-const submitForm = handleSubmit((values) => {
+const submitForm = handleSubmit((values: BudgetFormValues) => {
   emit('submit', {
     id: props.budgetToEdit?.id ?? crypto.randomUUID(),
     category: values.category.trim(),

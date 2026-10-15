@@ -1,4 +1,4 @@
-export interface CategoryTotal {
+export type CategoryTotal = {
   category: string;
   amount: number;
-}
+};
