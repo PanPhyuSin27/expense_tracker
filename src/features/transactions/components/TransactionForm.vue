@@ -2,6 +2,7 @@
 import { computed, watch } from 'vue';
 import { toTypedSchema } from '@vee-validate/zod';
 import { useField, useForm } from 'vee-validate';
+import { useCategories } from '../../categories/composables/useCategories';
 import { transactionSchema } from '../schemas/transactionSchema';
 import type { Transaction, TransactionType } from '../types/transaction.types';
 
@@ -14,10 +15,7 @@ const emit = defineEmits<{
   (event: 'cancel'): void;
 }>();
 
-const categories = {
-  expense: ['Food', 'Transportation', 'Shopping', 'Bills', 'Other'],
-  income: ['Salary', 'Freelance', 'Business', 'Investment', 'Other'],
-} satisfies Record<TransactionType, string[]>;
+const { categories } = useCategories();
 
 function defaultValues() {
   return {
@@ -42,7 +40,11 @@ const { value: category, errorMessage: categoryError } =
 const { value: date, errorMessage: dateError } = useField<string>('date');
 const { value: note } = useField<string>('note');
 
-const availableCategories = computed(() => categories[type.value]);
+const availableCategories = computed(() =>
+  categories.value
+    .filter((category) => category.type === type.value)
+    .map((category) => category.name),
+);
 const isEditing = computed(() => Boolean(props.transactionToEdit));
 
 function valuesFromTransaction(transaction: Transaction | null | undefined) {

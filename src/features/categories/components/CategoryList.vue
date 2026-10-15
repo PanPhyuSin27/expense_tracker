@@ -3,23 +3,14 @@
 import { ref, computed } from 'vue';
 import AddButton from '../../../components/AddButton.vue';
 import DeleteButton from '../../../components/DeleteButton.vue';
-import type { Category, CategoryType } from '../types/category.types';
-
-const categories = ref<Category[]>([
-  { id: 'expense-food', name: 'Food', type: 'expense' },
-  { id: 'expense-transportation', name: 'Transportation', type: 'expense' },
-  { id: 'expense-shopping', name: 'Shopping', type: 'expense' },
-  { id: 'expense-bills', name: 'Bills', type: 'expense' },
-  { id: 'expense-other', name: 'Other', type: 'expense' },
-  { id: 'income-salary', name: 'Salary', type: 'income' },
-  { id: 'income-freelance', name: 'Freelance', type: 'income' },
-  { id: 'income-business', name: 'Business', type: 'income' },
-  { id: 'income-other', name: 'Other', type: 'income' },
-]);
+import { useCategories } from '../composables/useCategories';
+import type { CategoryType } from '../types/category.types';
 
 const selectedType = ref<CategoryType>('expense');
 const categoryName = ref('');
 const errorMessage = ref('');
+const { categories, addCategory: saveCategory, deleteCategory: removeCategory } =
+  useCategories();
 
 const filteredCategories = computed(() =>
   categories.value.filter(
@@ -47,11 +38,17 @@ function addCategory() {
     return;
   }
 
-  categories.value.push({
+  const saved = saveCategory({
     id: crypto.randomUUID(),
     name,
     type: selectedType.value,
   });
+
+  if (!saved) {
+    errorMessage.value =
+      'This category already exists for the selected type.';
+    return;
+  }
 
   categoryName.value = '';
   errorMessage.value = '';
@@ -65,7 +62,7 @@ function deleteCategory(id: string, name: string) {
 
   if (!confirmed) return;
 
-  categories.value = categories.value.filter((category) => category.id !== id);
+  removeCategory(id);
 
   errorMessage.value = '';
 }

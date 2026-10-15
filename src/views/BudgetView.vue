@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { Plus } from '@lucide/vue';
 import AppModal from '../components/AppModal.vue';
 import CurrencySelector from '../components/CurrencySelector.vue';
+import { useCategories } from '../features/categories/composables/useCategories';
 import BudgetCategoryList from '../features/budgets/components/BudgetCategoryList.vue';
 import BudgetForm from '../features/budgets/components/BudgetForm.vue';
 import BudgetStats from '../features/budgets/components/BudgetStats.vue';
@@ -15,6 +15,7 @@ import { formatCurrency } from '../utils/formatCurrency';
 const { budgets, addBudget, updateBudget, deleteBudget } = useBudgets();
 const { transactions } = useTransactions();
 const { currency } = useCurrency();
+const { categories } = useCategories();
 
 const isFormOpen = ref(false);
 const editingBudget = ref<Budget | null>(null);
@@ -22,11 +23,9 @@ const currentMonth = new Date().toISOString().slice(0, 7);
 
 const expenseCategories = computed(() =>
   [...new Set([
-    'Food',
-    'Transportation',
-    'Shopping',
-    'Bills',
-    'Other',
+    ...categories.value
+      .filter((category) => category.type === 'expense')
+      .map((category) => category.name),
     ...transactions.value
       .filter((transaction) => transaction.type === 'expense')
       .map((transaction) => transaction.category),

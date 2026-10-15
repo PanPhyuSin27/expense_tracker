@@ -1,10 +1,17 @@
 <script setup lang="ts">
-import { BarChart3, LayoutDashboard, Receipt, WalletCards } from '@lucide/vue';
+import {
+  BarChart3,
+  LayoutDashboard,
+  Receipt,
+  Tags,
+  WalletCards,
+} from '@lucide/vue';
 
 const navigationItems = [
   { label: 'Dashboard', to: '/', icon: LayoutDashboard },
   { label: 'Transactions', to: '/transactions', icon: Receipt },
   { label: 'Budget', to: '/budget', icon: WalletCards },
+  { label: 'Categories', to: '/categories', icon: Tags },
 ];
 </script>
 

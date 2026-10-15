@@ -14,6 +14,11 @@ const router = createRouter({
       name: 'transactions',
       component: TransactionsView,
     },
+    {
+      path: '/categories',
+      name: 'categories',
+      component: CategoriesView,
+    },
     { path: '/budget', name: 'budget', component: BudgetView },
   ],
 });
