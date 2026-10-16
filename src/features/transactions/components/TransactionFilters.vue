@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onBeforeUnmount, ref, watch } from 'vue';
 import type {
   TransactionFilters as FilterValues,
   TransactionPeriod,
@@ -15,6 +16,40 @@ const emit = defineEmits<{
   (event: 'update:modelValue', value: FilterValues): void;
   (event: 'clear'): void;
 }>();
+
+const searchQuery = ref(props.modelValue.search);
+let searchTimeout: ReturnType<typeof setTimeout> | undefined;
+
+watch(
+  () => props.modelValue.search,
+  (value) => {
+    if (value !== searchQuery.value) {
+      if (searchTimeout) {
+        clearTimeout(searchTimeout);
+        searchTimeout = undefined;
+      }
+      searchQuery.value = value;
+    }
+  },
+);
+
+function updateSearch(value: string) {
+  searchQuery.value = value;
+
+  if (searchTimeout) {
+    clearTimeout(searchTimeout);
+  }
+
+  searchTimeout = setTimeout(() => {
+    updateFilter('search', value);
+  }, 1000);
+}
+
+onBeforeUnmount(() => {
+  if (searchTimeout) {
+    clearTimeout(searchTimeout);
+  }
+});
 
 function updateFilter<K extends keyof FilterValues>(
   key: K,
@@ -36,11 +71,11 @@ function updateFilter<K extends keyof FilterValues>(
         </label>
         <input
           id="transaction-search"
-          :value="modelValue.search"
+          :value="searchQuery"
           type="search"
           placeholder="Search category or note"
           class="w-full rounded-lg border border-slate-300 px-4 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-          @input="updateFilter('search', ($event.target as HTMLInputElement).value)"
+          @input="updateSearch(($event.target as HTMLInputElement).value)"
         />
       </div>
 

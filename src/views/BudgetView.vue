@@ -19,6 +19,7 @@ const { categories } = useCategories();
 
 const isFormOpen = ref(false);
 const editingBudget = ref<Budget | null>(null);
+const budgetToDelete = ref<Budget | null>(null);
 const currentMonth = new Date().toISOString().slice(0, 7);
 
 const expenseCategories = computed(() =>
@@ -93,9 +94,18 @@ function saveBudget(budget: Budget) {
 }
 
 function removeBudget(budget: Budget) {
-  if (window.confirm(`Delete the ${budget.category} budget?`)) {
-    deleteBudget(budget.id);
+  budgetToDelete.value = budget;
+}
+
+function cancelDeleteBudget() {
+  budgetToDelete.value = null;
+}
+
+function confirmDeleteBudget() {
+  if (budgetToDelete.value) {
+    deleteBudget(budgetToDelete.value.id);
   }
+  cancelDeleteBudget();
 }
 </script>
 
@@ -141,5 +151,15 @@ function removeBudget(budget: Budget) {
         @cancel="closeForm"
       />
     </AppModal>
+
+    <AppModal
+      v-if="budgetToDelete"
+      variant="confirm"
+      title="Delete budget"
+      :message="`Are you sure you want to delete the ${budgetToDelete.category} budget?`"
+      @cancel="cancelDeleteBudget"
+      @confirm="confirmDeleteBudget"
+      @close="cancelDeleteBudget"
+    />
   </section>
 </template>

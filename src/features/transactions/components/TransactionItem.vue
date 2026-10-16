@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import DeleteButton from '../../../components/DeleteButton.vue';
-import EditButton from '../../../components/EditButton.vue';
+import BaseButton from '../../../components/BaseButton.vue';
 import type { Transaction } from '../types/transaction.types';
 
 const props = defineProps<{
@@ -64,16 +63,16 @@ const emit = defineEmits<{
       >
         Actions
       </p>
-      <EditButton
+      <BaseButton
         label="Edit transaction"
+        variant="edit"
         @click="emit('edit', transaction.id)"
-      >
-      </EditButton>
-      <DeleteButton
+      />
+      <BaseButton
         label="Delete transaction"
+        variant="delete"
         @click="emit('delete', transaction.id)"
-      >
-      </DeleteButton>
+      />
     </div>
   </li>
 </template>

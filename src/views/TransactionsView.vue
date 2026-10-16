@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import AppModal from '../components/AppModal.vue';
-import AddButton from '../components/AddButton.vue';
+import BaseButton from '../components/BaseButton.vue';
 import TransactionForm from '../features/transactions/components/TransactionForm.vue';
 import TransactionFilters from '../features/transactions/components/TransactionFilters.vue';
 import TransactionList from '../features/transactions/components/TransactionList.vue';
@@ -22,6 +22,7 @@ const { currency } = useCurrency();
 
 const editingTransaction = ref<Transaction | null>(null);
 const isFormOpen = ref(false);
+const pendingDelete = ref<{ ids: string[]; message: string } | null>(null);
 const filters = ref<FilterValues>({
   search: '',
   type: 'all',
@@ -150,17 +151,10 @@ function handleEdit(id: string) {
 }
 
 function handleDelete(id: string) {
-  const confirmed = window.confirm(
-    'Are you sure you want to delete this transaction?',
-  );
-
-  if (confirmed) {
-    deleteTransaction(id);
-
-    if (editingTransaction.value?.id === id) {
-      editingTransaction.value = null;
-    }
-  }
+  pendingDelete.value = {
+    ids: [id],
+    message: 'Are you sure you want to delete this transaction?',
+  };
 }
 
 function cancelEditing() {
@@ -170,22 +164,34 @@ function cancelEditing() {
 
 function handleDeleteSelected(ids: string[]) {
   const count = ids.length;
-  const confirmed = window.confirm(
-    `Are you sure you want to delete ${count} selected transaction(s)?`,
-  );
+  pendingDelete.value = {
+    ids,
+    message: `Are you sure you want to delete ${count} selected transaction(s)?`,
+  };
+}
 
-  if (!confirmed) {
+function cancelDelete() {
+  pendingDelete.value = null;
+}
+
+function confirmDelete() {
+  const ids = pendingDelete.value?.ids;
+
+  if (!ids) {
     return;
   }
 
-  deleteTransactions(ids);
+  if (ids.length === 1 && ids[0]) {
+    deleteTransaction(ids[0]);
+  } else {
+    deleteTransactions(ids);
+  }
 
-  if (
-    editingTransaction.value &&
-    ids.includes(editingTransaction.value.id)
-  ) {
+  if (editingTransaction.value && ids.includes(editingTransaction.value.id)) {
     editingTransaction.value = null;
   }
+
+  pendingDelete.value = null;
 }
 </script>
 
@@ -201,7 +207,7 @@ function handleDeleteSelected(ids: string[]) {
             Manage your income and expenses in one place.
           </p>
         </div>
-        <AddButton
+        <BaseButton
           label="Add Transaction"
           @click="openAddForm"
         />
@@ -242,5 +248,15 @@ function handleDeleteSelected(ids: string[]) {
         @cancel="cancelEditing"
       />
     </AppModal>
+
+    <AppModal
+      v-if="pendingDelete"
+      variant="confirm"
+      title="Confirm deletion"
+      :message="pendingDelete.message"
+      @cancel="cancelDelete"
+      @confirm="confirmDelete"
+      @close="cancelDelete"
+    />
   </section>
 </template>

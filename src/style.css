@@ -1,1 +1,18 @@
 @import "tailwindcss";
+
+button:not(:disabled),
+a,
+[role="button"],
+select,
+input[type="checkbox"],
+input[type="radio"],
+summary {
+  cursor: pointer;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+textarea {
+  cursor: text;
+}

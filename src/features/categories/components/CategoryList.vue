@@ -1,14 +1,15 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import AddButton from '../../../components/AddButton.vue';
-import DeleteButton from '../../../components/DeleteButton.vue';
+import BaseButton from '../../../components/BaseButton.vue';
+import AppModal from '../../../components/AppModal.vue';
 import { useCategories } from '../composables/useCategories';
-import type { CategoryType } from '../types/category.types';
+import type { Category, CategoryType } from '../types/category.types';
 
 const selectedType = ref<CategoryType>('expense');
 const categoryName = ref('');
 const errorMessage = ref('');
+const categoryToDelete = ref<Category | null>(null);
 const { categories, addCategory: saveCategory, deleteCategory: removeCategory } =
   useCategories();
 
@@ -56,14 +57,18 @@ function addCategory() {
 
 
 function deleteCategory(id: string, name: string) {
-  const confirmed = window.confirm(
-    `Are you sure you want to delete "${name}"?`,
-  );
+  categoryToDelete.value = { id, name, type: selectedType.value };
+}
 
-  if (!confirmed) return;
+function cancelDelete() {
+  categoryToDelete.value = null;
+}
 
-  removeCategory(id);
-
+function confirmDelete() {
+  if (categoryToDelete.value) {
+    removeCategory(categoryToDelete.value.id);
+  }
+  cancelDelete();
   errorMessage.value = '';
 }
 
@@ -128,7 +133,7 @@ function deleteCategory(id: string, name: string) {
           class="min-w-0 flex-1 rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
 
-        <AddButton label="Add" type="submit" />
+        <BaseButton label="Add" type="submit" />
       </div>
 
       <p v-if="errorMessage" class="text-sm text-red-600">
@@ -159,12 +164,23 @@ function deleteCategory(id: string, name: string) {
             {{ category.name }}
           </span>
 
-          <DeleteButton
+          <BaseButton
             :label="`Delete ${category.name} category`"
+            variant="delete"
             @click="deleteCategory(category.id, category.name)"
           />
         </li>
       </ul>
     </div>
   </section>
+
+  <AppModal
+    v-if="categoryToDelete"
+    variant="confirm"
+    title="Delete category"
+    :message="`Are you sure you want to delete &quot;${categoryToDelete.name}&quot;?`"
+    @cancel="cancelDelete"
+    @confirm="confirmDelete"
+    @close="cancelDelete"
+  />
 </template>
