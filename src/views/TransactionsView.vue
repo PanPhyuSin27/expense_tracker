@@ -53,8 +53,15 @@ function openAddForm() {
 }
 
 const availableCategories = computed(() =>
-  [...new Set(transactions.value.map((transaction) => transaction.category))]
-    .sort((a, b) => a.localeCompare(b)),
+  [...new Set(
+    transactions.value
+      .filter(
+        (transaction) =>
+          filters.value.type === 'all' ||
+          transaction.type === filters.value.type,
+      )
+      .map((transaction) => transaction.category),
+  )].sort((a, b) => a.localeCompare(b)),
 );
 
 const periodFilteredTransactions = computed(() =>

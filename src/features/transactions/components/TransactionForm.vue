@@ -35,8 +35,11 @@ const { handleSubmit, resetForm } = useForm({
 const { value: type } = useField<TransactionType>('type');
 const { value: amount, errorMessage: amountError } =
   useField<number | undefined>('amount');
-const { value: category, errorMessage: categoryError } =
-  useField<string>('category');
+const {
+  value: category,
+  errorMessage: categoryError,
+  resetField: resetCategoryField,
+} = useField<string>('category');
 const { value: date, errorMessage: dateError } = useField<string>('date');
 const { value: note } = useField<string>('note');
 
@@ -68,8 +71,8 @@ watch(
 );
 
 watch(type, (newType, oldType) => {
-  if (newType !== oldType && !props.transactionToEdit) {
-    category.value = '';
+  if (newType !== oldType) {
+    resetCategoryField({ value: '' });
   }
 });
 

@@ -55,9 +55,17 @@ function updateFilter<K extends keyof FilterValues>(
   key: K,
   value: FilterValues[K],
 ) {
-  emit('update:modelValue', {
+  const nextFilters = {
     ...props.modelValue,
     [key]: value,
+  };
+
+  if (key === 'type' && value !== 'all') {
+    nextFilters.category = 'all';
+  }
+
+  emit('update:modelValue', {
+    ...nextFilters,
   });
 }
 </script>

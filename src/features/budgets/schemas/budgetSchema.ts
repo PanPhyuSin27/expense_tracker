@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const budgetSchema = z.object({
-  category: z.string().trim().min(1, 'Please select a category.'),
+  category: z.string().trim().min(1, 'Required'),
   amount: z
     .number({ invalid_type_error: 'Please enter a budget amount.' })
     .finite('Please enter a valid amount.')

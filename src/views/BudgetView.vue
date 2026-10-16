@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import AppModal from '../components/AppModal.vue';
-import CurrencySelector from '../components/CurrencySelector.vue';
+import BaseButton from '../components/BaseButton.vue';
 import { useCategories } from '../features/categories/composables/useCategories';
 import BudgetCategoryList from '../features/budgets/components/BudgetCategoryList.vue';
 import BudgetForm from '../features/budgets/components/BudgetForm.vue';
@@ -117,7 +117,7 @@ function confirmDeleteBudget() {
           <h1 class="text-3xl font-bold text-slate-900">Budget</h1>
           <p class="mt-2 text-slate-500">Plan and monitor your monthly spending limits.</p>
         </div>
-        <CurrencySelector v-model="currency" />
+        <BaseButton label="Add budget" @click="openAddForm" />
       </div>
     </header>
 

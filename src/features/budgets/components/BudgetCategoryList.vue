@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { WalletCards } from '@lucide/vue';
-import BaseButton from '../../../components/BaseButton.vue';
 import EmptyState from '../../../components/EmptyState.vue';
 import { formatCurrency, type CurrencyCode } from '../../../utils/formatCurrency';
 import type { Budget } from '../types/budget.types';
@@ -28,8 +27,9 @@ const emit = defineEmits<{
       <div>
         <h2 class="text-lg font-semibold text-slate-800">Budget by Category</h2>
         <p class="mt-1 text-sm text-slate-500">Track your spending against each monthly limit.</p>
+        
       </div>
-      <BaseButton label="Add budget" @click="emit('add')" />
+      
     </div>
 
     <EmptyState
