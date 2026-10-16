@@ -178,33 +178,6 @@ localStorage.removeItem('expense-tracker-budgets');
 localStorage.removeItem('expense-tracker-currency');
 ```
 
-## Validation and Type Safety
-
-Forms use vee-validate with Zod:
-
-```ts
-const { handleSubmit } = useForm({
-  validationSchema: toTypedSchema(transactionSchema),
-});
-```
-
-Form types are inferred from their schemas with `z.infer`:
-
-```ts
-export type BudgetFormValues = z.infer<typeof budgetSchema>;
-```
-
-This keeps runtime validation and TypeScript types synchronized.
-
-## Development Notes
-
-- The project intentionally does not use Pinia. State is managed with Vue composables and `localStorage`.
-- Global components belong in `src/components`.
-- Feature-specific components belong in `src/features/<feature>/components`.
-- Stored data types belong in the feature's `types` folder.
-- Form validation belongs in the feature's `schemas` folder.
-- Prefer the existing global action buttons, modal, stat cards, empty states, and currency utilities before creating duplicate UI.
-
 ## Recommended IDE Setup
 
 For the best Vue and TypeScript experience, use:
