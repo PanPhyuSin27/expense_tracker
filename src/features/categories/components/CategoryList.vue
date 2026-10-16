@@ -4,6 +4,7 @@ import { ref, computed } from 'vue';
 import BaseButton from '../../../components/BaseButton.vue';
 import AppModal from '../../../components/AppModal.vue';
 import { useCategories } from '../composables/useCategories';
+import { useNotifications } from '../../../composables/useNotifications';
 import type { Category, CategoryType } from '../types/category.types';
 
 const selectedType = ref<CategoryType>('expense');
@@ -12,6 +13,7 @@ const errorMessage = ref('');
 const categoryToDelete = ref<Category | null>(null);
 const { categories, addCategory: saveCategory, deleteCategory: removeCategory } =
   useCategories();
+const { showNotification } = useNotifications();
 
 const filteredCategories = computed(() =>
   categories.value.filter(
@@ -53,6 +55,7 @@ function addCategory() {
 
   categoryName.value = '';
   errorMessage.value = '';
+  showNotification(`${name} category added successfully.`);
 }
 
 
@@ -67,6 +70,7 @@ function cancelDelete() {
 function confirmDelete() {
   if (categoryToDelete.value) {
     removeCategory(categoryToDelete.value.id);
+    showNotification('Category deleted successfully.');
   }
   cancelDelete();
   errorMessage.value = '';
@@ -76,7 +80,7 @@ function confirmDelete() {
 
 <template>
   <section
-    class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+    class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
   >
     <div class="mb-5">
       <h2 class="text-xl font-semibold text-slate-800">

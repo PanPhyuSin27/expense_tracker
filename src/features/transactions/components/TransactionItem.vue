@@ -16,7 +16,7 @@ const emit = defineEmits<{
 
 <template>
   <li
-    class="grid gap-3 border-b border-slate-100 px-4 py-4 last:border-b-0 sm:grid-cols-[minmax(150px,1.1fr)_minmax(130px,1fr)_minmax(110px,0.9fr)_minmax(160px,1.3fr)_110px_76px] sm:items-center"
+    class="grid min-w-0 gap-3 border-b border-slate-100 px-4 py-4 last:border-b-0 sm:grid-cols-[minmax(120px,1.1fr)_minmax(110px,1fr)_minmax(95px,0.9fr)_minmax(120px,1.3fr)_100px_76px] sm:items-center"
   >
     <div class="flex min-w-0 items-center gap-3">
       <input

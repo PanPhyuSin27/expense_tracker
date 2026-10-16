@@ -14,7 +14,7 @@ defineProps<{
 </script>
 
 <template>
-  <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+  <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
     <div class="flex items-center justify-between gap-4">
       <div>
         <h2 class="text-xl font-semibold text-slate-800">

@@ -71,7 +71,7 @@ function updateFilter<K extends keyof FilterValues>(
 </script>
 
 <template>
-  <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+  <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
     <div class="grid gap-4 md:grid-cols-4">
       <div>
         <label for="transaction-search" class="mb-2 block text-sm font-medium text-slate-700">

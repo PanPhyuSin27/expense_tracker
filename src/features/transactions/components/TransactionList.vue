@@ -126,7 +126,7 @@ watch(
 
     <div
       v-if="transactions.length > 0"
-      class="mt-4 hidden grid-cols-[minmax(150px,1.1fr)_minmax(130px,1fr)_minmax(110px,0.9fr)_minmax(160px,1.3fr)_110px_76px] gap-3 border-y border-slate-100 bg-slate-50 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 sm:grid"
+      class="mt-4 hidden grid-cols-[minmax(120px,1.1fr)_minmax(110px,1fr)_minmax(95px,0.9fr)_minmax(120px,1.3fr)_100px_76px] gap-3 border-y border-slate-100 bg-slate-50 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 sm:grid"
     >
       <span>Transaction</span>
       <span>Category</span>
@@ -136,17 +136,22 @@ watch(
       <span class="text-right">Actions</span>
     </div>
 
-    <ul v-if="transactions.length > 0" class="mt-4 divide-y divide-slate-100">
-      <TransactionItem
-        v-for="transaction in paginatedTransactions"
-        :key="transaction.id"
-        :transaction="transaction"
-        :selected="selectedIds.includes(transaction.id)"
-        @toggle-selection="toggleSelection"
-        @edit="emit('edit', $event)"
-        @delete="emit('delete', $event)"
-      />
-    </ul>
+    <div
+      v-if="transactions.length > 0"
+      class="mt-4 max-h-[calc(100vh-20rem)] overflow-y-auto overscroll-contain"
+    >
+      <ul class="divide-y divide-slate-100">
+        <TransactionItem
+          v-for="transaction in paginatedTransactions"
+          :key="transaction.id"
+          :transaction="transaction"
+          :selected="selectedIds.includes(transaction.id)"
+          @toggle-selection="toggleSelection"
+          @edit="emit('edit', $event)"
+          @delete="emit('delete', $event)"
+        />
+      </ul>
+    </div>
 
     <TransactionPagination
       :current-page="currentPage"

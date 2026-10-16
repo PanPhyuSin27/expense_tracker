@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { WalletCards } from '@lucide/vue';
+import BaseButton from '../../../components/BaseButton.vue';
 import EmptyState from '../../../components/EmptyState.vue';
 import { formatCurrency, type CurrencyCode } from '../../../utils/formatCurrency';
 import type { Budget } from '../types/budget.types';
@@ -22,7 +23,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+  <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="text-lg font-semibold text-slate-800">Budget by Category</h2>
@@ -41,12 +42,12 @@ const emit = defineEmits<{
       @action="emit('add')"
     />
 
-    <ul v-else class="mt-6 divide-y divide-slate-100">
-      <li v-for="budget in budgets" :key="budget.id" class="py-4 first:pt-0 last:pb-0">
-        <div class="flex items-start justify-between gap-3">
+    <ul v-else class="mt-4 divide-y divide-slate-100">
+      <li v-for="budget in budgets" :key="budget.id" class="py-3 first:pt-0 last:pb-0">
+        <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="min-w-0">
             <p class="truncate font-semibold text-slate-800">{{ budget.category }}</p>
-            <p class="mt-1 text-sm text-slate-500">
+            <p class="mt-1 text-sm text-slate-800">
               {{ formatCurrency(budget.spent, currency) }} of
               {{ formatCurrency(budget.amount, currency) }} spent
             </p>

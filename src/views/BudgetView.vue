@@ -9,12 +9,14 @@ import BudgetStats from '../features/budgets/components/BudgetStats.vue';
 import { useBudgets } from '../features/budgets/composables/useBudgets';
 import type { Budget } from '../features/budgets/types/budget.types';
 import { useCurrency } from '../composables/useCurrency';
+import { useNotifications } from '../composables/useNotifications';
 import { useTransactions } from '../features/transactions/composables/useTransactions';
 import { formatCurrency } from '../utils/formatCurrency';
 
 const { budgets, addBudget, updateBudget, deleteBudget } = useBudgets();
 const { transactions } = useTransactions();
 const { currency } = useCurrency();
+const { showNotification } = useNotifications();
 const { categories } = useCategories();
 
 const isFormOpen = ref(false);
@@ -81,16 +83,22 @@ function closeForm() {
 }
 
 function saveBudget(budget: Budget) {
+  const isEditing = Boolean(editingBudget.value);
   const saved = editingBudget.value
     ? updateBudget(budget)
     : addBudget(budget);
 
   if (!saved) {
-    window.alert('A budget already exists for this category.');
+    showNotification('A budget already exists for this category.', 'error');
     return;
   }
 
   closeForm();
+  showNotification(
+    isEditing
+      ? 'Budget updated successfully.'
+      : 'Budget added successfully.',
+  );
 }
 
 function removeBudget(budget: Budget) {
@@ -104,6 +112,7 @@ function cancelDeleteBudget() {
 function confirmDeleteBudget() {
   if (budgetToDelete.value) {
     deleteBudget(budgetToDelete.value.id);
+    showNotification('Budget deleted successfully.');
   }
   cancelDeleteBudget();
 }
@@ -111,10 +120,10 @@ function confirmDeleteBudget() {
 
 <template>
   <section>
-    <header class="sticky top-0 z-20 -mx-3 mb-8 bg-slate-100 px-3 py-4 sm:-mx-6 sm:px-6">
+    <header class="sticky top-0 z-20 -mx-3 mb-5 bg-slate-100 px-3 py-3 sm:-mx-6 sm:px-6">
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 class="text-3xl font-bold text-slate-900">Budget</h1>
+          <h1 class="text-2xl font-bold text-slate-900 sm:text-3xl">Budget</h1>
           <p class="mt-2 text-slate-500">Plan and monitor your monthly spending limits.</p>
         </div>
         <BaseButton label="Add budget" @click="openAddForm" />
@@ -129,7 +138,7 @@ function confirmDeleteBudget() {
       :currency="currency"
     />
 
-    <div class="mt-6">
+    <div class="mt-4">
       <BudgetCategoryList
         :budgets="budgetProgress"
         :currency="currency"

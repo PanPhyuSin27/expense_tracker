@@ -10,6 +10,7 @@ import type { TransactionFilters as FilterValues } from '../features/transaction
 import type { Transaction } from '../features/transactions/types/transaction.types';
 import { formatCurrency } from '../utils/formatCurrency';
 import { useCurrency } from '../composables/useCurrency';
+import { useNotifications } from '../composables/useNotifications';
 
 const {
   transactions,
@@ -19,6 +20,7 @@ const {
   deleteTransactions,
 } = useTransactions();
 const { currency } = useCurrency();
+const { showNotification } = useNotifications();
 
 const editingTransaction = ref<Transaction | null>(null);
 const isFormOpen = ref(false);
@@ -45,6 +47,7 @@ function clearFilters() {
     month: new Date().toISOString().slice(0, 7),
     year: String(new Date().getFullYear()),
   };
+  showNotification('Transaction filters cleared.', 'info');
 }
 
 function openAddForm() {
@@ -141,11 +144,13 @@ function handleSubmit(transaction: Transaction) {
     updateTransaction(transaction);
     editingTransaction.value = null;
     isFormOpen.value = false;
+    showNotification('Transaction updated successfully.');
     return;
   }
 
   addTransaction(transaction);
   isFormOpen.value = false;
+  showNotification('Transaction added successfully.');
 }
 
 function handleEdit(id: string) {
@@ -190,8 +195,10 @@ function confirmDelete() {
 
   if (ids.length === 1 && ids[0]) {
     deleteTransaction(ids[0]);
+    showNotification('Transaction deleted successfully.');
   } else {
     deleteTransactions(ids);
+    showNotification(`${ids.length} transactions deleted successfully.`);
   }
 
   if (editingTransaction.value && ids.includes(editingTransaction.value.id)) {
@@ -205,11 +212,11 @@ function confirmDelete() {
 <template>
   <section>
     <header
-      class="sticky top-0 z-20 -mx-3 mb-8 bg-slate-100 px-3 py-4 sm:-mx-6 sm:px-6"
+      class="sticky top-0 z-20 -mx-3 mb-5 bg-slate-100 px-3 py-3 sm:-mx-6 sm:px-6"
     >
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 class="text-3xl font-bold text-slate-900">Transactions</h1>
+          <h1 class="text-2xl font-bold text-slate-900 sm:text-3xl">Transactions</h1>
           <p class="mt-2 text-slate-500">
             Manage your income and expenses in one place.
           </p>
@@ -227,14 +234,14 @@ function confirmDelete() {
       @clear="clearFilters"
     />
 
-    <div class="mt-6 rounded-2xl border border-blue-100 bg-blue-50 p-5">
+    <div class="mt-4 rounded-2xl border border-blue-100 bg-blue-50 p-4">
       <p class="text-sm font-medium text-blue-700">{{ periodTotalLabel }}</p>
       <p class="mt-1 text-2xl font-bold text-blue-900">
         {{ formatCurrency(periodTotal, currency) }}
       </p>
     </div>
 
-    <div class="mt-6">
+    <div class="mt-4">
       <TransactionList
         :transactions="filteredTransactions"
         @edit="handleEdit"
