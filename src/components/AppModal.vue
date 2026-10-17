@@ -20,6 +20,10 @@ const emit = defineEmits<{
   (event: 'confirm'): void;
   (event: 'cancel'): void;
 }>();
+
+function closeModal() {
+  emit('close');
+}
 </script>
 
 <template>
@@ -27,7 +31,6 @@ const emit = defineEmits<{
     <div
       class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
       role="presentation"
-      @click.self="emit('close')"
     >
       <section
         class="w-full max-w-lg overflow-hidden rounded-xl bg-slate-50 shadow-xl"
@@ -36,7 +39,7 @@ const emit = defineEmits<{
         :aria-label="title"
       >
         <div
-          class="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3"
+          class="flex items-center justify-between border-b border-slate-200 bg-slate-100 px-4 py-3"
         >
           <h2 class="text-lg font-semibold text-slate-800">{{ title }}</h2>
           <button
@@ -44,7 +47,7 @@ const emit = defineEmits<{
             aria-label="Close dialog"
             title="Close dialog"
             class="cursor-pointer rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
-            @click="emit('close')"
+            @click="closeModal"
           >
             <X :size="20" />
           </button>

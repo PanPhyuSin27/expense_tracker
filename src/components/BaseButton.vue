@@ -34,7 +34,7 @@ const iconSize = computed(() => (props.variant === 'add' ? 18 : 16));
 
 const buttonClasses = computed(() =>
   props.variant === 'add'
-    ? 'inline-flex max-w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 sm:px-4 sm:py-3 sm:text-base'
+    ? 'inline-flex max-w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-indigo-900 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-cyan-500 sm:px-4 sm:py-3 sm:text-base'
     : props.variant === 'edit'
       ? 'inline-flex cursor-pointer items-center rounded-md border border-slate-200 p-1.5 text-indigo-600 transition hover:bg-indigo-50'
       : props.showLabel

@@ -90,6 +90,11 @@ const submitForm = handleSubmit((values) => {
     resetForm({ values: defaultValues() });
   }
 });
+
+function cancelForm() {
+  resetForm({ values: defaultValues() });
+  emit('cancel');
+}
 </script>
 
 <template>
@@ -205,18 +210,17 @@ const submitForm = handleSubmit((values) => {
 
     <div class="flex gap-3">
       <button
-        type="submit"
-        class="flex-1 rounded-lg bg-blue-600 px-4 py-2.5 font-semibold text-white transition hover:bg-blue-700"
-      >
-        {{ isEditing ? 'Save Changes' : 'Add Transaction' }}
-      </button>
-      <button
-        v-if="isEditing"
         type="button"
-        class="rounded-lg border border-slate-300 px-4 py-2.5 font-medium text-slate-700 transition hover:bg-slate-50"
-        @click="emit('cancel')"
+        class="cursor-pointer rounded-lg border border-slate-300 px-4 py-2.5 font-medium text-slate-700 transition hover:bg-slate-100"
+        @click="cancelForm"
       >
         Cancel
+      </button>
+      <button
+        type="submit"
+        class="flex-1 rounded-lg bg-indigo-900 px-4 py-2.5 font-semibold text-white transition hover:bg-cyan-500"
+      >
+        {{ isEditing ? 'Save Changes' : 'Add Transaction' }}
       </button>
     </div>
   </form>

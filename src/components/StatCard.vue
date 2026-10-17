@@ -10,7 +10,7 @@ defineProps<{
 </script>
 
 <template>
-  <article class="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+  <article class="min-w-0 rounded-2xl border border-slate-200 bg-slate-100 p-4 shadow-sm">
     <div class="flex min-w-0 items-start gap-3">
       <span :class="['shrink-0 rounded-xl p-2.5 sm:p-3', iconClass]">
         <component :is="icon" :size="20" />

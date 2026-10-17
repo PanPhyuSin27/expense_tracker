@@ -93,12 +93,12 @@ const statistics = computed(() => [
 <template>
   <section>
     <header
-      class="sticky top-0 z-20 -mx-3 mb-5 bg-slate-100 px-3 py-3 sm:-mx-6 sm:px-6"
+      class="sticky top-0 z-20 -mx-3 mb-5 bg-slate-100 px-3 py-3 sm:-mx-6 sm:px-6 rounded-2xl"
     >
-      <div class="flex flex-wrap items-start justify-between gap-4">
+      <div class="flex flex-wrap items-start justify-between gap-4 bg-slate-100 rounded-2xl">
         <div>
           <h1 class="text-2xl font-bold text-slate-900 sm:text-3xl">Dashboard</h1>
-          <p class="mt-2 text-slate-500">
+          <p class="mt-2 text-slate-700">
             Here is an overview of your financial activity.
           </p>
         </div>
